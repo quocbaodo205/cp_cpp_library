@@ -152,8 +152,21 @@ void test_range_structures() {
     lazy.set(2, 0);
     CHECK(lazy.fold(1, 4) == 26);
 
-    cp::SparseTable<cp::MinMonoid<int>> sparse(std::vector{5, 2, 7, 1, 3});
+    cp::SparseTableMin<int> sparse(std::vector{5, 2, 7, 1, 3});
     CHECK(sparse.fold(1, 4) == 1);
+    cp::SparseTableMax<int> sparse_max(std::vector{5, 2, 7, 1, 3});
+    CHECK(sparse_max.fold(1, 4) == 7);
+
+    cp::SparseTable2DMax<int> sparse2d(std::vector<std::vector<int>>{
+        {5, 1, 3, 2, 4},
+        {0, 7, 6, 1, 8},
+        {9, 2, 4, 3, 0},
+        {1, 5, 2, 6, 7},
+    });
+    CHECK(sparse2d.height() == 4 && sparse2d.width() == 5);
+    CHECK(sparse2d.fold(0, 0, 4, 5) == 9);
+    CHECK(sparse2d.fold(1, 1, 4, 4) == 7);
+    CHECK(sparse2d.fold(3, 3, 4, 5) == 7);
 
     const std::vector<cp::MinMaxPositionMonoid<int>> minmax_data{
         cp::MinMaxPositionMonoid<int>::point(3, 0),
