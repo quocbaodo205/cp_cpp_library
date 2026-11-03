@@ -57,12 +57,9 @@ public:
     }
 
     T fold(std::size_t left, std::size_t right) {
-        assert(left <= right && right <= n_);
-        if (left == right) {
-            return Action::identity();
-        }
+        assert(left <= right && right < n_);
         left += size_;
-        right += size_;
+        right += size_ + 1;
         for (std::size_t level = log_; level > 0; --level) {
             if (((left >> level) << level) != left) {
                 push(left >> level);
@@ -87,12 +84,9 @@ public:
     }
 
     void apply(std::size_t left, std::size_t right, const F& operation) {
-        assert(left <= right && right <= n_);
-        if (left == right) {
-            return;
-        }
+        assert(left <= right && right < n_);
         left += size_;
-        right += size_;
+        right += size_ + 1;
         const std::size_t original_left = left;
         const std::size_t original_right = right;
         for (std::size_t level = log_; level > 0; --level) {

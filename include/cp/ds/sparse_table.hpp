@@ -31,9 +31,10 @@ public:
 
     // Monoid must be idempotent: min, max, gcd, bit-and, or bit-or.
     T fold(std::size_t left, std::size_t right) const {
-        assert(left < right && !table_.empty() && right <= table_[0].size());
-        const std::size_t level = std::bit_width(right - left) - 1;
-        return Monoid::combine(table_[level][left], table_[level][right - (std::size_t{1} << level)]);
+        assert(left <= right && !table_.empty() && right < table_[0].size());
+        const std::size_t width = right - left + 1;
+        const std::size_t level = std::bit_width(width) - 1;
+        return Monoid::combine(table_[level][left], table_[level][right + 1 - (std::size_t{1} << level)]);
     }
 
 private:
@@ -99,19 +100,19 @@ public:
     std::size_t width() const { return width_; }
 
     // Monoid must be idempotent: min, max, gcd, bit-and, or bit-or.
-    // The rectangle is [top, bottom) x [left, right).
+    // The rectangle is [top, bottom] x [left, right].
     T fold(std::size_t top, std::size_t left, std::size_t bottom, std::size_t right) const {
-        assert(top < bottom && bottom <= height_ && left < right && right <= width_);
-        const std::size_t row_level = std::bit_width(bottom - top) - 1;
-        const std::size_t column_level = std::bit_width(right - left) - 1;
+        assert(top <= bottom && bottom < height_ && left <= right && right < width_);
+        const std::size_t row_level = std::bit_width(bottom - top + 1) - 1;
+        const std::size_t column_level = std::bit_width(right - left + 1) - 1;
         const std::size_t height = std::size_t{1} << row_level;
         const std::size_t width = std::size_t{1} << column_level;
         const auto& blocks = table_[row_level][column_level];
 
         const T top_left = blocks[top][left];
-        const T top_right = blocks[top][right - width];
-        const T bottom_left = blocks[bottom - height][left];
-        const T bottom_right = blocks[bottom - height][right - width];
+        const T top_right = blocks[top][right + 1 - width];
+        const T bottom_left = blocks[bottom + 1 - height][left];
+        const T bottom_right = blocks[bottom + 1 - height][right + 1 - width];
         return Monoid::combine(Monoid::combine(top_left, top_right),
                                Monoid::combine(bottom_left, bottom_right));
     }

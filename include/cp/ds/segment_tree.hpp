@@ -43,10 +43,10 @@ public:
     }
 
     T fold(std::size_t left, std::size_t right) const {
-        assert(left <= right && right <= n_);
+        assert(left <= right && right < n_);
         T left_result = Monoid::identity();
         T right_result = Monoid::identity();
-        for (left += size_, right += size_; left < right; left >>= 1U, right >>= 1U) {
+        for (left += size_, right += size_ + 1; left < right; left >>= 1U, right >>= 1U) {
             if ((left & 1U) != 0) {
                 left_result = Monoid::combine(left_result, data_[left++]);
             }

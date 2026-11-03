@@ -23,11 +23,11 @@ public:
         }
     }
 
-    T prefix_fold(std::size_t end) const {
-        assert(end <= size());
+    T prefix_fold(std::size_t index) const {
+        assert(index < size());
         T result = Monoid::identity();
-        for (; end > 0; end -= end & (~end + 1)) {
-            result = Monoid::combine(result, bit_[end]);
+        for (++index; index > 0; index -= index & (~index + 1)) {
+            result = Monoid::combine(result, bit_[index]);
         }
         return result;
     }
@@ -51,18 +51,18 @@ public:
         }
     }
 
-    T prefix_sum(std::size_t end) const {
-        assert(end <= size());
+    T prefix_sum(std::size_t index) const {
+        assert(index < size());
         T result{};
-        for (; end > 0; end -= end & (~end + 1)) {
-            result += bit_[end];
+        for (++index; index > 0; index -= index & (~index + 1)) {
+            result += bit_[index];
         }
         return result;
     }
 
     T sum(std::size_t left, std::size_t right) const {
-        assert(left <= right && right <= size());
-        return prefix_sum(right) - prefix_sum(left);
+        assert(left <= right && right < size());
+        return prefix_sum(right) - (left == 0 ? T{} : prefix_sum(left - 1));
     }
 
     std::size_t lower_bound(const T& target) const {
@@ -91,11 +91,21 @@ public:
 
     void insert(std::size_t value, int count = 1) { frequencies_.add(value, count); }
     void erase(std::size_t value, int count = 1) { frequencies_.add(value, -count); }
-    int order_of_key(std::size_t value) const { return frequencies_.prefix_sum(value); }
+    int order_of_key(std::size_t value) const {
+        if (value == 0) {
+            return 0;
+        }
+        if (value >= frequencies_.size()) {
+            return size();
+        }
+        return frequencies_.prefix_sum(value - 1);
+    }
     std::size_t find_by_order(std::size_t order) const {
         return frequencies_.lower_bound(static_cast<int>(order + 1));
     }
-    int size() const { return frequencies_.prefix_sum(frequencies_.size()); }
+    int size() const {
+        return frequencies_.size() == 0 ? 0 : frequencies_.prefix_sum(frequencies_.size() - 1);
+    }
 
 private:
     FenwickTree<int> frequencies_;

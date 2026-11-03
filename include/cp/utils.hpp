@@ -94,6 +94,39 @@ std::vector<std::size_t> coordinate_compress(const std::vector<T>& values) {
     return result;
 }
 
+template <class T>
+class CoordinateCompression {
+public:
+    explicit CoordinateCompression(std::vector<T> values) : values_(sorted_unique(std::move(values))) {}
+
+    std::size_t size() const { return values_.size(); }
+
+    std::size_t compress(const T& value) const {
+        const auto iterator = std::lower_bound(values_.begin(), values_.end(), value);
+        assert(iterator != values_.end() && *iterator == value);
+        return static_cast<std::size_t>(iterator - values_.begin());
+    }
+
+    std::vector<std::size_t> compress_all(const std::vector<T>& values) const {
+        std::vector<std::size_t> result;
+        result.reserve(values.size());
+        for (const T& value : values) {
+            result.push_back(compress(value));
+        }
+        return result;
+    }
+
+    const T& decompress(std::size_t index) const {
+        assert(index < values_.size());
+        return values_[index];
+    }
+
+    const std::vector<T>& values() const { return values_; }
+
+private:
+    std::vector<T> values_;
+};
+
 // Transpose a rectangular matrix while preserving its row type.  For example,
 // this turns both vector<vector<int>> and vector<string> into the same kind of
 // matrix with rows and columns exchanged.

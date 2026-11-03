@@ -38,15 +38,15 @@ public:
     int heavy_child(int vertex) const { return heavy_child_[vertex]; }
     int head(int vertex) const { return head_[vertex]; }
     int in(int vertex) const { return in_[vertex]; }
-    int out(int vertex) const { return out_[vertex]; }
+    int out(int vertex) const { return out_[vertex] - 1; }
     int vertex_at(int in_idx) const { return order_[in_idx]; }
 
     std::pair<int, int> subtree_interval(int vertex) const {
-        return {in_[vertex], out_[vertex]};
+        return {in_[vertex], out_[vertex] - 1};
     }
 
     std::pair<int, int> vertex_interval(int vertex) const {
-        return {in_[vertex], in_[vertex] + 1};
+        return {in_[vertex], in_[vertex]};
     }
 
     int lca(int lhs, int rhs) const {
@@ -82,7 +82,7 @@ public:
     }
 
     /**
-     * Iterates over half-open [left, right) intervals in the decomposition order
+     * Iterates over inclusive [left, right] intervals in the decomposition order
      * that cover all vertices on the path between lhs and rhs.
      * Order of intervals is not necessarily from lhs to rhs.
      */
@@ -90,45 +90,45 @@ public:
     void for_each_path_interval(int lhs, int rhs, Function&& func) const {
         while (head_[lhs] != head_[rhs]) {
             if (depth_[head_[lhs]] > depth_[head_[rhs]]) {
-                func(in_[head_[lhs]], in_[lhs] + 1);
+                func(in_[head_[lhs]], in_[lhs]);
                 lhs = parent_[head_[lhs]];
             } else {
-                func(in_[head_[rhs]], in_[rhs] + 1);
+                func(in_[head_[rhs]], in_[rhs]);
                 rhs = parent_[head_[rhs]];
             }
         }
         const int left = std::min(in_[lhs], in_[rhs]);
         const int right = std::max(in_[lhs], in_[rhs]);
-        func(left, right + 1);
+        func(left, right);
     }
 
     /**
-     * Iterates over half-open [left, right) intervals covering all edges on the path
+     * Iterates over inclusive [left, right] intervals covering all edges on the path
      * between lhs and rhs (the LCA vertex is omitted).
      */
     template <class Function>
     void for_each_edge_path_interval(int lhs, int rhs, Function&& func) const {
         while (head_[lhs] != head_[rhs]) {
             if (depth_[head_[lhs]] > depth_[head_[rhs]]) {
-                func(in_[head_[lhs]], in_[lhs] + 1);
+                func(in_[head_[lhs]], in_[lhs]);
                 lhs = parent_[head_[lhs]];
             } else {
-                func(in_[head_[rhs]], in_[rhs] + 1);
+                func(in_[head_[rhs]], in_[rhs]);
                 rhs = parent_[head_[rhs]];
             }
         }
         if (lhs != rhs) {
             const int left = std::min(in_[lhs], in_[rhs]);
             const int right = std::max(in_[lhs], in_[rhs]);
-            func(left + 1, right + 1);
+            func(left + 1, right);
         }
     }
 
     /**
      * Iterates over directed path from lhs to rhs.
      * Passes (int left, int right, bool is_up) to func, where:
-     * - is_up is true if the step goes from child towards ancestor [left, right)
-     * - is_up is false if the step goes from ancestor towards child [left, right)
+     * - is_up is true if the step goes from child towards ancestor [left, right]
+     * - is_up is false if the step goes from ancestor towards child [left, right]
      */
     template <class Function>
     void for_each_directed_path_interval(int lhs, int rhs, Function&& func) const {
@@ -137,17 +137,17 @@ public:
 
         while (head_[lhs] != head_[rhs]) {
             if (depth_[head_[lhs]] > depth_[head_[rhs]]) {
-                up_intervals.emplace_back(in_[head_[lhs]], in_[lhs] + 1);
+                up_intervals.emplace_back(in_[head_[lhs]], in_[lhs]);
                 lhs = parent_[head_[lhs]];
             } else {
-                down_intervals.emplace_back(in_[head_[rhs]], in_[rhs] + 1);
+                down_intervals.emplace_back(in_[head_[rhs]], in_[rhs]);
                 rhs = parent_[head_[rhs]];
             }
         }
         if (depth_[lhs] >= depth_[rhs]) {
-            up_intervals.emplace_back(in_[rhs], in_[lhs] + 1);
+            up_intervals.emplace_back(in_[rhs], in_[lhs]);
         } else {
-            down_intervals.emplace_back(in_[lhs], in_[rhs] + 1);
+            down_intervals.emplace_back(in_[lhs], in_[rhs]);
         }
 
         for (const auto& [left, right] : up_intervals) {

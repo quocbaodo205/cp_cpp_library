@@ -45,12 +45,12 @@ public:
     int subtree_size(int vertex) const { return subtree_size_[vertex]; }
     Weight distance(int vertex) const { return distance_[vertex]; }
     int time_in(int vertex) const { return time_in_[vertex]; }
-    int time_out(int vertex) const { return time_out_[vertex]; }
+    int time_out(int vertex) const { return time_out_[vertex] - 1; }
     const std::vector<int>& children(int vertex) const { return children_[vertex]; }
     const std::vector<int>& order() const { return order_; }
 
     std::pair<int, int> subtree_interval(int vertex) const {
-        return {time_in_[vertex], time_out_[vertex]};
+        return {time_in_[vertex], time_out_[vertex] - 1};
     }
 
     bool is_ancestor(int ancestor, int descendant) const {
@@ -172,7 +172,7 @@ void dsu_on_tree(const RootedTree<Weight>& tree, Add&& add, Remove&& remove, Que
 
         const auto modify_subtree = [&](int sub_root, auto&& op) {
             const auto [left, right] = tree.subtree_interval(sub_root);
-            for (int idx = left; idx < right; ++idx) {
+            for (int idx = left; idx <= right; ++idx) {
                 op(tree.order()[idx]);
             }
         };

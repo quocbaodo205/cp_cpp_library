@@ -90,7 +90,8 @@ Include the narrow header listed below, a family header such as `cp/graph.hpp`, 
 | `cp/math/formal_power_series.hpp` | FPS arithmetic, derivative/integral, inverse, logarithm, exponential, power, square root, pairwise convolution sum |
 | `cp/math/matrix.hpp` | fixed-size matrix multiplication, vector application, exponentiation |
 
-Most range APIs use 0-based half-open intervals `[left, right)`. Graph vertices are 0-based. Use `std::optional` results to detect missing inverses, incompatible CRT systems, negative cycles, and absent discrete logarithms.
+Range-query APIs use 0-based inclusive intervals `[left, right]`. Graph vertices are 0-based. Use `std::optional` results to detect missing inverses, incompatible CRT systems, negative cycles, and absent discrete logarithms.
+Boundary-search helpers such as `max_right` and `min_left` still use their standard boundary-position semantics.
 
 ```cpp
 #include <iostream>
@@ -104,7 +105,7 @@ int main() {
     cp::init_io();
     cp::SegmentTree<cp::SumMonoid<long long>> tree(
         std::vector<long long>{1, 2, 3, 4});
-    std::cout << tree.fold(1, 4) << '\n';
+    std::cout << tree.fold(1, 3) << '\n';
 }
 ```
 

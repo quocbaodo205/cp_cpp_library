@@ -23,8 +23,8 @@ public:
     }
 
     value_type hash(std::size_t left, std::size_t right) const {
-        assert(left <= right && right < prefix_.size());
-        return subtract(prefix_[right], multiply(prefix_[left], powers_[right - left]));
+        assert(left <= right && right < prefix_.size() - 1);
+        return subtract(prefix_[right + 1], multiply(prefix_[left], powers_[right - left + 1]));
     }
 
     static value_type concatenate(value_type left_hash, value_type right_hash,

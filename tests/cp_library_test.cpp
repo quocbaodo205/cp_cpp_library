@@ -32,6 +32,14 @@ void test_utils() {
     CHECK(cp::lower_bound_index(std::vector{1, 2, 2, 5}, 2) == 1);
     CHECK(cp::upper_bound_index(std::vector{1, 2, 2, 5}, 2) == 3);
     CHECK((cp::coordinate_compress(std::vector{40, 10, 40, 20}) == std::vector<std::size_t>{2, 0, 2, 1}));
+    const cp::CoordinateCompression coordinates(std::vector{40, -5, 10, 40, -5, 20});
+    CHECK(coordinates.size() == 4);
+    CHECK((coordinates.values() == std::vector{-5, 10, 20, 40}));
+    CHECK(coordinates.compress(-5) == 0);
+    CHECK(coordinates.compress(40) == 3);
+    CHECK((coordinates.compress_all(std::vector{40, -5, 40, 20}) == std::vector<std::size_t>{3, 0, 3, 2}));
+    CHECK(coordinates.decompress(0) == -5);
+    CHECK(coordinates.decompress(3) == 40);
     CHECK((cp::transpose(std::vector<std::string>{"abc", "def"}) == std::vector<std::string>{"ad", "be", "cf"}));
     CHECK((cp::transpose(std::vector<std::vector<int>>{{1, 2}, {3, 4}, {5, 6}}) ==
            std::vector<std::vector<int>>{{1, 3, 5}, {2, 4, 6}}));
@@ -122,14 +130,14 @@ void test_range_structures() {
     fenwick.add(0, 2);
     fenwick.add(3, 5);
     fenwick.add(5, 1);
-    CHECK(fenwick.prefix_sum(4) == 7);
-    CHECK(fenwick.sum(1, 6) == 6);
+    CHECK(fenwick.prefix_sum(3) == 7);
+    CHECK(fenwick.sum(1, 5) == 6);
     CHECK(fenwick.lower_bound(7) == 3);
     cp::MonoidFenwickTree<cp::MaxMonoid<int>> prefix_max(6);
     prefix_max.update(1, 4);
     prefix_max.update(3, 9);
-    CHECK(prefix_max.prefix_fold(3) == 4);
-    CHECK(prefix_max.prefix_fold(4) == 9);
+    CHECK(prefix_max.prefix_fold(2) == 4);
+    CHECK(prefix_max.prefix_fold(3) == 9);
 
     cp::OrderedMultiset ordered(10);
     ordered.insert(2);
@@ -139,23 +147,23 @@ void test_range_structures() {
     CHECK(ordered.size() == 3);
 
     cp::SegmentTree<cp::SumMonoid<long long>> segment(std::vector<long long>{1, 2, 3, 4, 5});
-    CHECK(segment.fold(1, 4) == 9);
+    CHECK(segment.fold(1, 3) == 9);
     segment.set(2, 10);
     CHECK(segment.all_fold() == 22);
     CHECK(segment.max_right(0, [](long long sum) { return sum <= 7; }) == 2);
     CHECK(segment.min_left(5, [](long long sum) { return sum <= 9; }) == 3);
 
     cp::LazySegmentTree<cp::RangeAddRangeSum<long long>> lazy(std::vector<long long>{1, 2, 3, 4, 5});
-    lazy.apply(1, 4, 10);
-    CHECK(lazy.fold(0, 5) == 45);
+    lazy.apply(1, 3, 10);
+    CHECK(lazy.fold(0, 4) == 45);
     CHECK(lazy.get(2) == 13);
     lazy.set(2, 0);
-    CHECK(lazy.fold(1, 4) == 26);
+    CHECK(lazy.fold(1, 3) == 26);
 
     cp::SparseTableMin<int> sparse(std::vector{5, 2, 7, 1, 3});
-    CHECK(sparse.fold(1, 4) == 1);
+    CHECK(sparse.fold(1, 3) == 1);
     cp::SparseTableMax<int> sparse_max(std::vector{5, 2, 7, 1, 3});
-    CHECK(sparse_max.fold(1, 4) == 7);
+    CHECK(sparse_max.fold(1, 3) == 7);
 
     cp::SparseTable2DMax<int> sparse2d(std::vector<std::vector<int>>{
         {5, 1, 3, 2, 4},
@@ -164,9 +172,9 @@ void test_range_structures() {
         {1, 5, 2, 6, 7},
     });
     CHECK(sparse2d.height() == 4 && sparse2d.width() == 5);
-    CHECK(sparse2d.fold(0, 0, 4, 5) == 9);
-    CHECK(sparse2d.fold(1, 1, 4, 4) == 7);
-    CHECK(sparse2d.fold(3, 3, 4, 5) == 7);
+    CHECK(sparse2d.fold(0, 0, 3, 4) == 9);
+    CHECK(sparse2d.fold(1, 1, 3, 3) == 7);
+    CHECK(sparse2d.fold(3, 3, 3, 4) == 7);
 
     const std::vector<cp::MinMaxPositionMonoid<int>> minmax_data{
         cp::MinMaxPositionMonoid<int>::point(3, 0),
@@ -176,7 +184,7 @@ void test_range_structures() {
         cp::MinMaxPositionMonoid<int>::point(5, 4),
     };
     cp::SegmentTree<cp::MinMaxPositionMonoid<int>> minmax_tree(minmax_data);
-    const auto minmax_fold = minmax_tree.fold(0, 3);
+    const auto minmax_fold = minmax_tree.fold(0, 2);
     CHECK(minmax_fold.mmin == 1 && minmax_fold.pmin == 1);
     CHECK(minmax_fold.mmax == 4 && minmax_fold.pmax == 2);
     CHECK(minmax_fold.min_value() == 1 && minmax_fold.min_index() == 1);
@@ -187,16 +195,16 @@ void test_range_structures() {
         cp::MinIndexMonoid<int>::point(5, 1),
         cp::MinIndexMonoid<int>::point(8, 2),
     });
-    CHECK(min_idx_tree.fold(0, 3).value == 5);
-    CHECK(min_idx_tree.fold(0, 3).index == 1);
+    CHECK(min_idx_tree.fold(0, 2).value == 5);
+    CHECK(min_idx_tree.fold(0, 2).index == 1);
 
     cp::SegmentTree<cp::MaxIndexMonoid<int>> max_idx_tree(std::vector<cp::MaxIndexMonoid<int>>{
         cp::MaxIndexMonoid<int>::point(10, 0),
         cp::MaxIndexMonoid<int>::point(15, 1),
         cp::MaxIndexMonoid<int>::point(8, 2),
     });
-    CHECK(max_idx_tree.fold(0, 3).value == 15);
-    CHECK(max_idx_tree.fold(0, 3).index == 1);
+    CHECK(max_idx_tree.fold(0, 2).value == 15);
+    CHECK(max_idx_tree.fold(0, 2).index == 1);
 }
 
 void test_strings() {
@@ -213,8 +221,8 @@ void test_strings() {
     CHECK((cp::prefix_function(std::string_view("ababcabab")) == std::vector{0, 0, 1, 2, 0, 1, 2, 3, 4}));
 
     const cp::RollingHash hash("abracadabra");
-    CHECK(hash.hash(0, 4) == hash.hash(7, 11));
-    CHECK(hash.hash(0, 3) != hash.hash(3, 6));
+    CHECK(hash.hash(0, 3) == hash.hash(7, 10));
+    CHECK(hash.hash(0, 2) != hash.hash(3, 5));
 }
 
 void test_graphs() {
@@ -328,6 +336,13 @@ void test_tree_structures() {
     CHECK(rtree.edge_distance(3, 5) == 4);
     CHECK(rtree.weighted_distance(3, 5) == 110);
     CHECK((rtree.path(3, 5) == std::vector{3, 1, 0, 2, 5}));
+    const auto [subtree_left, subtree_right] = rtree.subtree_interval(1);
+    std::vector<int> subtree_vertices;
+    for (int index = subtree_left; index <= subtree_right; ++index) {
+        subtree_vertices.push_back(rtree.order()[index]);
+    }
+    std::sort(subtree_vertices.begin(), subtree_vertices.end());
+    CHECK((subtree_vertices == std::vector{1, 3, 4}));
 
     // Test dsu_on_tree
     std::vector<int> colors{1, 2, 1, 2, 2, 3};
@@ -357,15 +372,42 @@ void test_tree_structures() {
     CHECK(hld.lca(3, 5) == 0);
     CHECK(hld.dist(3, 5) == 4);
     CHECK(hld.kth_ancestor(4, 2) == 0);
+    const auto [hld_subtree_left, hld_subtree_right] = hld.subtree_interval(1);
+    CHECK(hld_subtree_right - hld_subtree_left + 1 == 3);
+    const auto [vertex_left, vertex_right] = hld.vertex_interval(3);
+    CHECK(vertex_left == vertex_right && hld.vertex_at(vertex_left) == 3);
 
     std::vector<int> path_vertices;
     hld.for_each_path_interval(3, 5, [&](int l, int r) {
-        for (int i = l; i < r; ++i) {
+        for (int i = l; i <= r; ++i) {
             path_vertices.push_back(hld.vertex_at(i));
         }
     });
     std::sort(path_vertices.begin(), path_vertices.end());
     CHECK((path_vertices == std::vector{0, 1, 2, 3, 5}));
+
+    std::vector<int> path_edge_vertices;
+    hld.for_each_edge_path_interval(3, 5, [&](int l, int r) {
+        for (int i = l; i <= r; ++i) {
+            path_edge_vertices.push_back(hld.vertex_at(i));
+        }
+    });
+    std::sort(path_edge_vertices.begin(), path_edge_vertices.end());
+    CHECK((path_edge_vertices == std::vector{1, 2, 3, 5}));
+
+    std::vector<int> directed_path_vertices;
+    hld.for_each_directed_path_interval(3, 5, [&](int l, int r, bool is_up) {
+        if (is_up) {
+            for (int i = r; i >= l; --i) {
+                directed_path_vertices.push_back(hld.vertex_at(i));
+            }
+        } else {
+            for (int i = l; i <= r; ++i) {
+                directed_path_vertices.push_back(hld.vertex_at(i));
+            }
+        }
+    });
+    CHECK((directed_path_vertices == std::vector{3, 1, 0, 2, 5}));
 
     // 3. CentroidDecomposition
     cp::CentroidDecomposition cd(tree);
