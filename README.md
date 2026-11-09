@@ -72,8 +72,8 @@ Include the narrow header listed below, a family header such as `cp/graph.hpp`, 
 | `cp/graph/graph.hpp` | weighted directed/undirected adjacency lists, grid points, string vertex IDs |
 | `cp/graph/traversal.hpp` | DFS, BFS, topological sort, connected components, SCC |
 | `cp/graph/shortest_path.hpp` | Dijkstra, 0-1 BFS, Bellman-Ford, Floyd-Warshall |
-| `cp/graph/tree.hpp` | binary-lifting LCA, tree distances, diameter path, tree centers |
-| `cp/graph/rooted_tree.hpp` | tree parent/depth/size/order, in/out timestamps, LCA, path extraction, DSU on tree (Sack) |
+| `cp/graph/tree.hpp` | tree diameter path and tree centers |
+| `cp/graph/rooted_tree.hpp` | configurable tree parent/children/depth/size/order, in/out timestamps, LCA, path extraction, DSU on tree (Sack) |
 | `cp/graph/dfs_tree.hpp` | fast `SimpleDfsTree`, full undirected & directed DFS trees, bridges, 2-edge-connected components, back/cross edges |
 | `cp/graph/hld.hpp` | Heavy-Light Decomposition, path & subtree range intervals, LCA, kth ancestor |
 | `cp/graph/centroid_decomposition.hpp` | centroid tree, logarithmic height decomposition, centroid ancestor traversal |

@@ -271,7 +271,7 @@ void test_graphs() {
     tree.add_edge(1, 2, 3);
     tree.add_edge(1, 3, 4);
     tree.add_edge(3, 4, 5);
-    const cp::LowestCommonAncestor lca(tree);
+    const cp::RootedTree<long long> lca(tree);
     CHECK(lca.lca(2, 4) == 1);
     CHECK(lca.edge_distance(2, 4) == 3);
     CHECK(lca.weighted_distance(2, 4) == 12);
@@ -343,6 +343,16 @@ void test_tree_structures() {
     }
     std::sort(subtree_vertices.begin(), subtree_vertices.end());
     CHECK((subtree_vertices == std::vector{1, 3, 4}));
+
+    const cp::RootedTree<long long>::InitOptions basic_options{
+        .parent = true,
+        .children = true,
+    };
+    cp::RootedTree<long long> basic_tree(tree, 0, basic_options);
+    CHECK(basic_tree.parent(0) == -1);
+    CHECK(basic_tree.parent(3) == 1);
+    CHECK((basic_tree.children(0) == std::vector{1, 2}));
+    CHECK((basic_tree.children(1) == std::vector{3, 4}));
 
     // Test dsu_on_tree
     std::vector<int> colors{1, 2, 1, 2, 2, 3};

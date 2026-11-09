@@ -4,6 +4,7 @@
 #include <bit>
 #include <cassert>
 #include <cstddef>
+#include <limits>
 #include <vector>
 
 namespace cp {
@@ -155,6 +156,17 @@ struct RangeAddRangeSum {
     static constexpr T apply(const T& operation, const T& value, std::size_t length) {
         return value + operation * static_cast<T>(length);
     }
+    static constexpr T compose(const T& newer, const T& older) { return newer + older; }
+};
+
+template <class T>
+struct RangeAddRangeMax {
+    using value_type = T;
+    using operator_type = T;
+    static constexpr T identity() { return std::numeric_limits<T>::lowest(); }
+    static constexpr T combine(const T& left, const T& right) { return std::max(left, right); }
+    static constexpr T identity_operator() { return T{}; }
+    static constexpr T apply(const T& operation, const T& value, std::size_t) { return value + operation; }
     static constexpr T compose(const T& newer, const T& older) { return newer + older; }
 };
 

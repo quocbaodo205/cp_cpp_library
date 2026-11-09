@@ -1,8 +1,6 @@
 #pragma once
 
 #include <algorithm>
-#include <bit>
-#include <cassert>
 #include <cstddef>
 #include <limits>
 #include <queue>
@@ -13,77 +11,6 @@
 #include "cp/graph/graph.hpp"
 
 namespace cp {
-
-template <class Weight = long long>
-class LowestCommonAncestor {
-public:
-    LowestCommonAncestor(const Graph<Weight>& tree, int root = 0)
-        : depth_(static_cast<std::size_t>(tree.size())), distance_(static_cast<std::size_t>(tree.size())) {
-        assert(tree.size() > 0 && 0 <= root && root < tree.size());
-        const std::size_t levels = std::bit_width(static_cast<unsigned>(tree.size()));
-        up_.assign(levels, std::vector<int>(static_cast<std::size_t>(tree.size()), root));
-        build(tree, root, root);
-        for (std::size_t level = 1; level < up_.size(); ++level) {
-            for (int vertex = 0; vertex < tree.size(); ++vertex) {
-                up_[level][vertex] = up_[level - 1][up_[level - 1][vertex]];
-            }
-        }
-    }
-
-    int lca(int lhs, int rhs) const {
-        if (depth_[lhs] < depth_[rhs]) {
-            std::swap(lhs, rhs);
-        }
-        lhs = kth_ancestor(lhs, depth_[lhs] - depth_[rhs]);
-        if (lhs == rhs) {
-            return lhs;
-        }
-        for (std::size_t level = up_.size(); level-- > 0;) {
-            if (up_[level][lhs] != up_[level][rhs]) {
-                lhs = up_[level][lhs];
-                rhs = up_[level][rhs];
-            }
-        }
-        return up_[0][lhs];
-    }
-
-    int kth_ancestor(int vertex, int steps) const {
-        assert(steps >= 0);
-        for (std::size_t bit = 0; bit < up_.size(); ++bit) {
-            if (((static_cast<unsigned>(steps) >> bit) & 1U) != 0) {
-                vertex = up_[bit][vertex];
-            }
-        }
-        return vertex;
-    }
-
-    int edge_distance(int lhs, int rhs) const {
-        const int ancestor = lca(lhs, rhs);
-        return depth_[lhs] + depth_[rhs] - 2 * depth_[ancestor];
-    }
-
-    Weight weighted_distance(int lhs, int rhs) const {
-        const int ancestor = lca(lhs, rhs);
-        return distance_[lhs] + distance_[rhs] - Weight{2} * distance_[ancestor];
-    }
-
-private:
-    std::vector<std::vector<int>> up_;
-    std::vector<int> depth_;
-    std::vector<Weight> distance_;
-
-    void build(const Graph<Weight>& tree, int vertex, int parent) {
-        up_[0][vertex] = parent;
-        for (const Edge<Weight>& edge : tree[vertex]) {
-            if (edge.to == parent) {
-                continue;
-            }
-            depth_[edge.to] = depth_[vertex] + 1;
-            distance_[edge.to] = distance_[vertex] + edge.weight;
-            build(tree, edge.to, vertex);
-        }
-    }
-};
 
 template <class Weight>
 std::pair<Weight, std::vector<int>> tree_diameter(const Graph<Weight>& tree) {
