@@ -225,6 +225,16 @@ void test_strings() {
     CHECK(hash.hash(0, 2) != hash.hash(3, 5));
 }
 
+void test_geometry() {
+    auto area = [](cp::Vec<cp::ClosedRectangle> rectangles) { return cp::rectangle_union_area(rectangles); };
+    CHECK(area({}) == 0);
+    CHECK(area({{{0, 0}, {2, 2}}}) == 4);
+    CHECK(area({{{0, 0}, {2, 2}}, {{1, 1}, {3, 3}}}) == 7);
+    CHECK(area({{{0, 0}, {2, 2}}, {{2, 0}, {4, 2}}}) == 8);
+    CHECK(area({{{-2, -2}, {2, 2}}, {{-1, -1}, {1, 1}}, {{0, 0}, {0, 3}}}) == 16);
+    CHECK(area({{{0, 0}, {1'000'000'000, 1'000'000'000}}}) == 1'000'000'000'000'000'000LL);
+}
+
 void test_graphs() {
     cp::Graph<int> graph(5);
     graph.add_directed_edge(0, 1, 2);
@@ -633,6 +643,7 @@ int main() {
     test_persistent_data_structures();
     test_range_structures();
     test_strings();
+    test_geometry();
     test_graphs();
     test_tree_structures();
     test_modular_arithmetic();

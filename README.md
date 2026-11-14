@@ -69,6 +69,7 @@ Include the narrow header listed below, a family header such as `cp/graph.hpp`, 
 | `cp/string/z_function.hpp` | Z-function |
 | `cp/string/prefix_function.hpp` | KMP prefix function |
 | `cp/string/rolling_hash.hpp` | 61-bit substring hash |
+| `cp/geometry/rectangle_union.hpp` | offline union area of closed-endpoint axis-aligned rectangles |
 | `cp/graph/graph.hpp` | weighted directed/undirected adjacency lists, grid points, string vertex IDs |
 | `cp/graph/traversal.hpp` | DFS, BFS, topological sort, connected components, SCC |
 | `cp/graph/shortest_path.hpp` | Dijkstra, 0-1 BFS, Bellman-Ford, Floyd-Warshall |
