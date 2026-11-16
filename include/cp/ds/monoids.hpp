@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <limits>
 #include <numeric>
+#include <optional>
 
 namespace cp {
 
@@ -161,6 +162,69 @@ struct MinMaxPositionMonoid {
 
 template <class T = int, class Index = int>
 using MinMaxIndexMonoid = MinMaxPositionMonoid<T, Index>;
+
+// Tracks the minimum and the two largest distinct values in a segment.
+// second_max is empty when all values in a non-empty segment are equal.
+template <class T = int>
+struct MinMaxSecondMaxMonoid {
+    T mmin = std::numeric_limits<T>::max();
+    T mmax = std::numeric_limits<T>::lowest();
+    std::optional<T> second_max;
+    bool empty = true;
+
+    using value_type = MinMaxSecondMaxMonoid;
+
+    static constexpr MinMaxSecondMaxMonoid point(const T& value) {
+        return MinMaxSecondMaxMonoid{
+            .mmin = value,
+            .mmax = value,
+            .second_max = std::nullopt,
+            .empty = false,
+        };
+    }
+
+    static constexpr MinMaxSecondMaxMonoid identity() {
+        return MinMaxSecondMaxMonoid{};
+    }
+
+    static constexpr MinMaxSecondMaxMonoid combine(const MinMaxSecondMaxMonoid& left,
+                                                   const MinMaxSecondMaxMonoid& right) {
+        if (left.empty) {
+            return right;
+        }
+        if (right.empty) {
+            return left;
+        }
+
+        MinMaxSecondMaxMonoid result{
+            .mmin = std::min(left.mmin, right.mmin),
+            .mmax = std::max(left.mmax, right.mmax),
+            .second_max = std::nullopt,
+            .empty = false,
+        };
+        auto consider = [&](const T& value) {
+            if (value < result.mmax && (!result.second_max.has_value() || value > *result.second_max)) {
+                result.second_max = value;
+            }
+        };
+        consider(left.mmax);
+        consider(right.mmax);
+        if (left.second_max.has_value()) {
+            consider(*left.second_max);
+        }
+        if (right.second_max.has_value()) {
+            consider(*right.second_max);
+        }
+        return result;
+    }
+
+    constexpr bool is_empty() const { return empty; }
+    constexpr const T& min_value() const { return mmin; }
+    constexpr const T& max_value() const { return mmax; }
+    constexpr const std::optional<T>& second_max_value() const { return second_max; }
+
+    bool operator==(const MinMaxSecondMaxMonoid&) const = default;
+};
 
 }  // namespace cp
 

@@ -190,6 +190,23 @@ void test_range_structures() {
     CHECK(minmax_fold.min_value() == 1 && minmax_fold.min_index() == 1);
     CHECK(minmax_fold.max_value() == 4 && minmax_fold.max_index() == 2);
 
+    const std::vector<cp::MinMaxSecondMaxMonoid<int>> distinct_max_data{
+        cp::MinMaxSecondMaxMonoid<int>::point(-1),
+        cp::MinMaxSecondMaxMonoid<int>::point(7),
+        cp::MinMaxSecondMaxMonoid<int>::point(7),
+        cp::MinMaxSecondMaxMonoid<int>::point(4),
+        cp::MinMaxSecondMaxMonoid<int>::point(2),
+    };
+    cp::SegmentTree<cp::MinMaxSecondMaxMonoid<int>> distinct_max_tree(distinct_max_data);
+    const auto distinct_max_fold = distinct_max_tree.fold(0, 4);
+    CHECK(distinct_max_fold.min_value() == -1);
+    CHECK(distinct_max_fold.max_value() == 7);
+    CHECK(distinct_max_fold.second_max_value() == std::optional<int>{4});
+    CHECK(!cp::MinMaxSecondMaxMonoid<int>::point(7).second_max_value().has_value());
+    CHECK(cp::MinMaxSecondMaxMonoid<int>::combine(
+              cp::MinMaxSecondMaxMonoid<int>::identity(), cp::MinMaxSecondMaxMonoid<int>::point(7)) ==
+          cp::MinMaxSecondMaxMonoid<int>::point(7));
+
     cp::SegmentTree<cp::MinIndexMonoid<int>> min_idx_tree(std::vector<cp::MinIndexMonoid<int>>{
         cp::MinIndexMonoid<int>::point(10, 0),
         cp::MinIndexMonoid<int>::point(5, 1),
